@@ -43,7 +43,7 @@ function AuthScreen({ onAuth }) {
         </form>
         <p className="switch-auth">{mode === "login" ? "New to TaskFlow?" : "Already have an account?"} <button onClick={() => {setMode(mode === "login" ? "register" : "login");setError("");}}>{mode === "login" ? "Create an account" : "Sign in"}</button></p>
       </div>
-      <div className="auth-aside"><div className="orb orb-one"/><div className="orb orb-two"/><div className="aside-content"><span className="pill"><Activity size={14}/> A calmer way to ship work</span><h2>Make progress<br/>visible.</h2><p>Bring projects, tasks and people together in one focused workspace.</p><div className="mini-board"><div className="mini-board-head"><span>Project overview</span><span className="live-dot">● Live</span></div><div className="mini-task"><i className="dot violet"/> Product roadmap <span>Done</span></div><div className="mini-task"><i className="dot amber"/> API integration <span>In progress</span></div><div className="mini-task"><i className="dot green"/> QA checklist <span>Next up</span></div></div></div></div>
+      <div className="auth-aside"><div className="orb orb-one"/><div className="orb orb-two"/><div className="aside-content"><span className="pill"><Activity size={14}/> A calmer way to ship work</span><h2>Make progress<br/>visible.</h2><p>Bring projects, tasks and people together in one focused workspace.</p></div></div>
     </div>
   );
 }
