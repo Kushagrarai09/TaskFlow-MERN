@@ -1,0 +1,52 @@
+name: Deploy TaskFlow API to EC2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy backend without Docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout deployment branch
+        uses: actions/checkout@v5
+        with:
+          ref: deployment/no-docker
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          test -n "$DEPLOY_SSH_KEY" || (echo "Missing DEPLOY_SSH_KEY" && exit 1)
+          test -n "$DEPLOY_HOST" || (echo "Missing DEPLOY_HOST" && exit 1)
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/taskflow_ec2
+          chmod 600 ~/.ssh/taskflow_ec2
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy backend on EC2
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          test -n "$DEPLOY_USER" || (echo "Missing DEPLOY_USER" && exit 1)
+          test -n "$DEPLOY_PATH" || (echo "Missing DEPLOY_PATH" && exit 1)
+          ssh -i ~/.ssh/taskflow_ec2 "$DEPLOY_USER@$DEPLOY_HOST" "set -eu
+            if [ ! -d '$DEPLOY_PATH/.git' ]; then
+              git clone --branch deployment/no-docker https://github.com/Kushagrarai09/TaskFlow-MERN-Docker-CICD--1-.git '$DEPLOY_PATH'
+            fi
+            cd '$DEPLOY_PATH'
+            git fetch origin deployment/no-docker
+            git checkout deployment/no-docker
+            git pull --ff-only origin deployment/no-docker
+            cd server
+            npm ci --omit=dev
+            pm2 startOrReload ecosystem.config.cjs --env production
+            pm2 save
+            curl --fail --silent --show-error http://127.0.0.1:5000/api/health
+          "
